@@ -1,0 +1,482 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc, shapes.geometric}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\definecolor{azulunam}{RGB}{0,45,114}
+\definecolor{oro}{RGB}{191,144,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{fondocodigo}{RGB}{246,247,249}
+
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, backgroundcolor=\color{fondocodigo},
+  keywordstyle=\color{azulunam}\bfseries, commentstyle=\color{gris}\itshape,
+  numbers=left, numberstyle=\tiny\color{gris}, frame=single, rulecolor=\color{gris!40},
+  breaklines=true, showstringspaces=false, captionpos=b}
+\renewcommand{\lstlistingname}{Código}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Sistema de Vigilancia en Zona Urbana -- Mérida}
+\fancyhead[R]{\small\color{gris}ENES Mérida, UNAM}
+\fancyfoot[C]{\thepage}
+
+\setlength{\parskip}{0.5em}
+
+\tikzset{
+  bloque/.style={rectangle, rounded corners, draw=azulunam, thick, fill=azulunam!8,
+                 minimum width=2.7cm, minimum height=1.05cm, align=center, font=\small},
+  decision/.style={diamond, aspect=2, draw=azulunam, thick, fill=oro!15,
+                   align=center, font=\small, inner sep=1pt},
+  flecha/.style={-{Stealth[length=2.5mm]}, thick, color=azulunam}
+}
+
+\begin{document}
+
+\newgeometry{top=2cm,bottom=2cm,left=2.5cm,right=2.5cm}
+\begin{titlepage}
+  \centering
+  {\Large\bfseries Universidad Nacional Autónoma de México\par}
+  \vspace{0.3cm}
+  {\large Escuela Nacional de Estudios Superiores, Unidad Mérida\par}
+  {\large Licenciatura en Ingeniería en Computación\par}
+  \vspace{1.2cm}
+  \begin{tikzpicture}[scale=0.85]
+    \fill[azulunam] (0,0) rectangle (2.6,1.4);
+    \fill[azulunam] (2.6,0.35) -- (3.5,0) -- (3.5,1.4) -- (2.6,1.05) -- cycle;
+    \fill[white] (0.8,0.7) circle (0.42);
+    \fill[azulunam] (0.8,0.7) circle (0.25);
+    \fill[oro] (2.2,1.1) circle (0.1);
+    \draw[azulunam, line width=3pt] (1.3,0) -- (1.3,-0.9);
+    \draw[azulunam, line width=3pt] (0.5,-0.9) -- (2.1,-0.9);
+  \end{tikzpicture}
+  \vspace{0.9cm}
+
+  {\color{azulunam}\rule{\linewidth}{1.5pt}\par}
+  \vspace{0.3cm}
+  {\Huge\bfseries\color{azulunam} Sistema de Vigilancia\\[0.2cm] en Zona Urbana\par}
+  \vspace{0.3cm}
+  {\Large Software de detección de movimiento -- Caso de estudio: Mérida, Yucatán\par}
+  {\color{azulunam}\rule{\linewidth}{1.5pt}\par}
+  \vspace{1.3cm}
+
+  {\large\bfseries Asignatura:\par}
+  {\large Introducción a la Ingeniería en Computación\par}
+  \vspace{0.5cm}
+  {\large\bfseries Integrantes:\par}
+  {\large Emiliano Unai Lopez Esquivel \\ Lesly Natalia Olvera Labarrios \\ Valeria Hernandez Torres\par}
+  \vspace{0.5cm}
+  {\large\bfseries Profesor:\par}
+  {\large Cesar Alberto Liera Grijalva\par}
+  \vfill
+  {\large Mérida, Yucatán \hfill Diciembre de 2026\par}
+\end{titlepage}
+\restoregeometry
+
+\section*{Resumen}
+Mérida es una de las ciudades con menor percepción de inseguridad en México; sin
+embargo, esa percepción ha crecido en los últimos dos años: pasó de 22.0\,\% en junio
+de 2024 a 34\,\% en septiembre de 2026, y la calle es el lugar donde los meridanos se
+sienten más inseguros \cite{posta2026,diario2026}.
+
+En la ciudad ya existen miles de cámaras, pero sus grabaciones suelen revisarse solo
+después de un incidente. Este proyecto propone un \textbf{software de vigilancia} que
+analiza automáticamente el video de cámaras existentes, detecta movimiento, guarda una
+fotografía con fecha y hora, registra cada evento y genera una alerta. El programa se
+desarrolló en Python con la biblioteca OpenCV. Se presentan los objetivos, los
+requisitos, la arquitectura del software, su funcionamiento, el prototipo y las
+consideraciones de privacidad. Además, se analiza una patente existente sobre
+videovigilancia inteligente (US~7\,868\,912~B2). El proyecto se gestionó con Git y
+GitHub usando ramas.
+
+\noindent\textbf{Palabras clave:} software, videovigilancia, Mérida, Python, OpenCV,
+propiedad intelectual, Git.
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+Desarrollar un software de vigilancia para zonas urbanas de Mérida, Yucatán, que analice
+video de forma automática, detecte movimiento, registre evidencia y genere alertas.
+
+\subsection{Objetivos específicos}
+\begin{enumerate}[label=\textbf{OE\arabic*.}, leftmargin=1.6cm]
+  \item Analizar la situación de seguridad y videovigilancia en Mérida.
+  \item Definir los requisitos funcionales del software.
+  \item Diseñar la arquitectura y el diagrama de flujo del programa.
+  \item Programar un prototipo en Python que detecte movimiento en video.
+  \item Identificar las consideraciones de privacidad en el manejo de imágenes.
+  \item Analizar una propiedad intelectual existente relacionada con el proyecto.
+  \item Gestionar el proyecto con Git y GitHub usando ramas.
+\end{enumerate}
+
+\section{Desarrollo}
+
+\subsection{Contexto: la seguridad en Mérida}
+Según la Encuesta Nacional de Seguridad Pública Urbana (ENSU) del INEGI, Mérida se
+mantiene muy por debajo del promedio nacional en percepción de inseguridad, pero la
+tendencia de los últimos años es al alza (Tabla~\ref{tab:ensu}).
+
+\begin{table}[H]
+\centering
+\caption{Percepción de inseguridad (población de 18 años y más).}
+\label{tab:ensu}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Periodo} & \textbf{Mérida} & \textbf{Promedio nacional} \\
+\midrule
+Junio 2024 & 22.0\,\% & -- \\
+Junio 2025 & 41.9\,\% & 63.2\,\% \\
+Marzo 2026 & 33.7\,\% & 61.5\,\% \\
+Junio 2026 & 38.2\,\% & 59.8\,\% \\
+Septiembre 2026 & 34.0\,\% & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2em}
+{\footnotesize Fuente: INEGI, ENSU, citado en \cite{posta2026,verdad2026,diario2026}.}
+\end{table}
+
+En septiembre de 2026, los lugares donde los meridanos se sentían más inseguros eran la
+calle (37.5\,\%) y los cajeros automáticos en la vía pública (36.7\,\%) \cite{diario2026}.
+En cuanto a infraestructura, el número de cámaras de vigilancia del gobierno en Mérida
+pasó de 2\,248 a 6\,775 con los programas estatales de seguridad \cite{yucmag}.
+
+\subsection{Planteamiento del problema}
+Las cámaras graban durante todo el día, pero nadie puede observar todas las pantallas al
+mismo tiempo. Cuando ocurre un incidente, encontrar el momento exacto obliga a revisar
+horas de video, y la respuesta llega tarde. El problema, por lo tanto, no es la falta de
+cámaras, sino la falta de un \textbf{programa que analice el video automáticamente} y
+avise cuando ocurre algo.
+
+\begin{tcolorbox}[colback=azulunam!5, colframe=azulunam, title=Pregunta del proyecto]
+¿Cómo puede un programa analizar automáticamente el video de una calle de Mérida y
+avisar a tiempo cuando detecta actividad?
+\end{tcolorbox}
+
+\subsection{Requisitos del software}
+La Tabla~\ref{tab:req} resume lo que el programa debe hacer.
+
+\begin{table}[H]
+\centering
+\caption{Requisitos funcionales del software.}
+\label{tab:req}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Clave} & \textbf{Requisito} \\
+\midrule
+RF1 & Leer video de una cámara web, un archivo o una cámara existente. \\
+RF2 & Detectar movimiento comparando cada imagen con una imagen de fondo. \\
+RF3 & Ignorar cambios pequeños (ruido, hojas, cambios de luz). \\
+RF4 & Guardar una fotografía del evento con fecha y hora. \\
+RF5 & Registrar cada evento en un archivo (fecha, hora, ubicación y foto). \\
+RF6 & Mostrar una alerta en pantalla al detectar movimiento. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Herramientas utilizadas}
+Todo el proyecto se desarrolló con software libre y gratuito
+(Tabla~\ref{tab:herr}).
+
+\begin{table}[H]
+\centering
+\caption{Herramientas de software.}
+\label{tab:herr}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Herramienta} & \textbf{Uso} \\
+\midrule
+Python 3 & Lenguaje de programación del prototipo \cite{python}. \\
+OpenCV & Biblioteca de visión por computadora para procesar el video \cite{opencv}. \\
+CSV & Formato de archivo para el registro de eventos. \\
+\LaTeX{} & Elaboración del documento y del póster. \\
+Git y GitHub & Control de versiones y trabajo en equipo \cite{progit}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Arquitectura del software}
+El programa se divide en cuatro módulos (Figura~\ref{fig:arq}): el de \emph{captura}
+lee el video, el de \emph{detección} encuentra el movimiento, el de \emph{registro}
+guarda la evidencia y el de \emph{alertas} avisa al usuario.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 0.7cm, bloque/.append style={minimum width=2.3cm}]
+  \node[bloque] (vid) {Video\\ \scriptsize(cámara o archivo)};
+  \node[bloque, right=of vid] (cap) {Módulo de\\ captura};
+  \node[bloque, right=of cap, fill=oro!18] (det) {Módulo de\\ detección};
+  \node[bloque, right=of det, yshift=0.9cm] (reg) {Módulo de\\ registro};
+  \node[bloque, right=of det, yshift=-0.9cm] (ale) {Módulo de\\ alertas};
+  \node[bloque, right=of reg, minimum width=2.2cm] (csv) {Fotos +\\ CSV};
+  \node[bloque, right=of ale, minimum width=2.2cm] (usr) {Usuario};
+  \draw[flecha] (vid) -- (cap);
+  \draw[flecha] (cap) -- (det);
+  \draw[flecha] (det) -- (reg);
+  \draw[flecha] (det) -- (ale);
+  \draw[flecha] (reg) -- (csv);
+  \draw[flecha] (ale) -- (usr);
+  \begin{scope}[on background layer]
+    \node[draw=gris, dashed, rounded corners, fit=(cap)(det)(reg)(ale), inner sep=7pt,
+          label={[font=\scriptsize\color{gris}]above:Programa en Python}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Arquitectura del software.}
+\label{fig:arq}
+\end{figure}
+
+\subsection{Funcionamiento}
+La Figura~\ref{fig:flujo} muestra el algoritmo. La imagen de fondo se actualiza poco a
+poco para adaptarse a los cambios de luz del día, y solo las zonas con un área grande
+cuentan como movimiento, para evitar falsas alarmas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm]
+  \node[bloque] (a) {Leer imagen\\ del video};
+  \node[bloque, below=of a] (b) {Comparar con\\ imagen de fondo};
+  \node[decision, below=of b] (c) {¿Cambio\\ grande?};
+  \node[bloque, below=0.7cm of c] (d) {Guardar foto\\ con fecha y hora};
+  \node[bloque, below=of d] (e) {Registrar evento\\ y mostrar alerta};
+  \node[bloque, right=1.5cm of c] (f) {Actualizar\\ fondo};
+  \draw[flecha] (a) -- (b);
+  \draw[flecha] (b) -- (c);
+  \draw[flecha] (c) -- node[right, font=\scriptsize]{Sí} (d);
+  \draw[flecha] (d) -- (e);
+  \draw[flecha] (c) -- node[above, font=\scriptsize]{No} (f);
+  \draw[flecha] (f) |- (a);
+  \draw[flecha] (e.west) -- ++(-1.3,0) |- (a.west);
+\end{tikzpicture}
+\caption{Diagrama de flujo del programa.}
+\label{fig:flujo}
+\end{figure}
+
+\subsection{Prototipo}
+El Código~\ref{cod:nucleo} muestra la parte central del programa. El código completo se
+encuentra en \texttt{prototipo/deteccion\_movimiento.py} del repositorio y funciona con
+la cámara de una laptop o con un archivo de video.
+
+\begin{lstlisting}[caption={Núcleo del algoritmo de detección.}, label={cod:nucleo}]
+# 1) Preparar la imagen (escala de grises + suavizado)
+actual = preparar_cuadro(cuadro)
+# 2) El fondo se adapta poco a poco a los cambios de luz
+cv2.accumulateWeighted(actual, fondo, 0.05)
+# 3) Diferencia entre la imagen actual y el fondo
+diferencia = cv2.absdiff(actual, cv2.convertScaleAbs(fondo))
+_, mascara = cv2.threshold(diferencia, 25, 255, cv2.THRESH_BINARY)
+contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL,
+                                cv2.CHAIN_APPROX_SIMPLE)
+# 4) Solo las zonas grandes cuentan como movimiento
+for contorno in contornos:
+    if cv2.contourArea(contorno) >= AREA_MINIMA:
+        hay_movimiento = True
+# 5) Guardar foto y registrar el evento en el CSV
+if hay_movimiento:
+    registrar_evento(cuadro)
+\end{lstlisting}
+
+Al probar el programa con un video, cada evento queda registrado así:
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{fecha} & \textbf{hora} & \textbf{ubicación} & \textbf{foto} \\
+\midrule
+2026-12-06 & 22:59:21 & Calle de ejemplo, Mérida & \texttt{evento\_20261206\_225921.jpg} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Privacidad y manejo de datos}
+Las imágenes de personas son datos personales \cite{lfpdppp}, y en Yucatán la
+videovigilancia está regulada por la Ley de Videovigilancia del Estado \cite{leyvideo}.
+Por ello, el software considera:
+\begin{itemize}
+  \item \textbf{Guardar solo lo necesario:} se almacenan fotos de los eventos, no todo
+        el video.
+  \item \textbf{Conservación limitada:} las fotos pueden borrarse automáticamente
+        después de 30 días si no forman parte de una denuncia.
+  \item \textbf{Acceso restringido:} solo las personas autorizadas deben consultar el
+        registro de eventos.
+\end{itemize}
+
+\subsection{Gestión del proyecto con Git y GitHub}
+El trabajo se organizó en un repositorio de GitHub con ramas \cite{progit}
+(Tabla~\ref{tab:ramas}). Cada parte se desarrolló en su propia rama y después se unió
+(\emph{merge}) en \texttt{desarrollo}; al final, \texttt{desarrollo} se unió en
+\texttt{main} y se marcó la versión \texttt{v1.0} (Figura~\ref{fig:ramas}).
+
+\begin{table}[H]
+\centering
+\caption{Ramas del repositorio.}
+\label{tab:ramas}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Rama} & \textbf{Propósito} \\
+\midrule
+\texttt{main} & Versión final y estable del proyecto. \\
+\texttt{desarrollo} & Integración de las demás ramas. \\
+\texttt{documento-latex} & Redacción de este documento y su PDF. \\
+\texttt{prototipo} & Código en Python del software. \\
+\texttt{poster} & Póster-infografía. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.05cm, y=0.9cm,
+    c/.style={circle, draw, thick, fill=white, minimum size=6pt, inner sep=0pt}]
+  \draw[very thick, azulunam] (0,4) -- (9,4);
+  \draw[very thick, oro!90!black] (1,4) -- (1,3) -- (8,3) -- (8,4);
+  \draw[very thick, green!50!black] (1.8,3) -- (1.8,2) -- (3.6,2) -- (3.6,3);
+  \draw[very thick, red!70!black] (4.1,3) -- (4.1,1) -- (5.3,1) -- (5.3,3);
+  \draw[very thick, violet] (5.8,3) -- (5.8,0) -- (7,0) -- (7,3);
+  \foreach \x in {0,8} \node[c, draw=azulunam] at (\x,4) {};
+  \foreach \x in {1,3.6,5.3,7,7.5} \node[c, draw=oro!90!black] at (\x,3) {};
+  \foreach \x in {2.4,3} \node[c, draw=green!50!black] at (\x,2) {};
+  \node[c, draw=red!70!black] at (4.7,1) {};
+  \node[c, draw=violet] at (6.4,0) {};
+  \foreach \y/\n in {4/main,3/desarrollo,2/documento-latex,1/prototipo,0/poster}
+    \node[left, font=\small\ttfamily] at (-0.4,\y) {\n};
+  \foreach \y/\xs in {3/1,2/1.8,1/4.1,0/5.8}
+    \draw[gris!50, dotted] (-0.4,\y) -- (\xs,\y);
+  \node[above, font=\scriptsize] at (8,4.1) {v1.0};
+\end{tikzpicture}
+\caption{Historial de ramas (cada círculo es un \emph{commit}).}
+\label{fig:ramas}
+\end{figure}
+
+Los comandos principales fueron \texttt{git init}, \texttt{git switch -c},
+\texttt{git add}, \texttt{git commit}, \texttt{git merge}, \texttt{git tag} y
+\texttt{git push}; la lista completa está en \texttt{git/comandos\_git.md}.
+
+\section{Propiedad intelectual}
+
+La propiedad intelectual protege las creaciones de la mente, como invenciones, obras y
+marcas \cite{ompi}. En México se divide en \textbf{propiedad industrial} (patentes,
+diseños y marcas), a cargo del IMPI, y \textbf{derechos de autor} (textos, imágenes y
+programas de computación), a cargo del INDAUTOR \cite{impi}. Una patente da derechos
+exclusivos sobre un invento durante 20 años.
+
+\subsection{Propiedad intelectual existente relacionada}
+
+\begin{tcolorbox}[colback=oro!8, colframe=oro!80!black,
+                  title={\textbf{Patente US 7,868,912 B2}}]
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\textbf{Título:} & \emph{Video surveillance system employing video primitives} \\
+\textbf{Titular:} & ObjectVideo, Inc. \\
+\textbf{Solicitud:} & 5 de abril de 2005 \\
+\textbf{Concesión:} & 11 de enero de 2011 \\
+\textbf{Estado:} & Vencida (24 de marzo de 2025) \\
+\end{tabularx}
+\end{tcolorbox}
+
+\textbf{¿Qué protege?} Un sistema de videovigilancia que analiza el video en tiempo
+real, obtiene descripciones de lo que ocurre (objetos, posición y velocidad) y, con
+reglas configurables, detecta eventos y activa alarmas \cite{patente}.
+
+\textbf{Relación con nuestro proyecto.} Comparte la idea central: detectar eventos de
+forma automática y alertar, sin que una persona vigile las pantallas todo el tiempo.
+Nuestro sistema es más sencillo, ya que solo detecta movimiento.
+
+\textbf{¿Qué aprendimos?} Antes de vender un producto hay que revisar si existen
+patentes vigentes. Esta patente ya venció, por lo que su contenido es de dominio público
+y puede estudiarse y usarse libremente.
+
+\subsection{Protección de nuestro proyecto}
+En México, los \textbf{programas de computación} están protegidos por derechos de autor
+y pueden registrarse ante el INDAUTOR. Además, el código se publica en GitHub bajo la
+\textbf{licencia MIT}, que permite a otros usarlo y modificarlo siempre que se reconozca
+a los autores \cite{mit}. El documento y el póster también están protegidos por
+derechos de autor.
+
+\section{Conclusiones}
+Aunque Mérida es una de las ciudades más seguras del país, la percepción de inseguridad
+ha crecido y la calle es donde más se resiente. Nuestro software aprovecha las cámaras
+existentes: analiza el video de forma automática, detecta movimiento, guarda evidencia
+y genera alertas, todo con herramientas libres y con conocimientos de primer semestre.
+El análisis de la patente US~7\,868\,912 nos mostró cómo se protege la innovación en este
+campo, y el uso de Git y GitHub con ramas nos permitió organizar el trabajo en equipo.
+
+\textbf{Trabajo futuro:} enviar las alertas por Telegram o correo y distinguir si el
+movimiento corresponde a una persona o a un vehículo.
+
+\begin{thebibliography}{99}
+
+\bibitem{diario2026}
+Diario de Yucatán. (2026, 26 de octubre). \emph{Mérida se destaca en la zona regional:
+siete de cada 10 meridanos dicen sentirse seguros}.
+\url{https://www.yucatan.com.mx/merida/2026/10/26/merida-se-destaca-en-la-zona-regional-siete-de-cada-10-meridanos-dicen-sentirse-seguros.html}
+
+\bibitem{posta2026}
+Posta Yucatán. (2026). \emph{Mérida se mantiene como una de las ciudades con menor
+percepción de inseguridad de México en junio de 2026}.
+\url{https://www.posta.com.mx/yucatan/merida-vuelve-a-destacar-en-percepcion-de-inseguridad/vl2235714}
+
+\bibitem{verdad2026}
+La Verdad Noticias. (2026). \emph{Ciudadanos de Mérida percibieron más inseguridad en el
+trimestre anterior: Inegi}.
+\url{https://laverdadnoticias.com/ultimas-noticias/mexico/ciudadanos-de-merida-percibieron-mas-inseguridad-en-el-trimestre-anterior-inegi}
+
+\bibitem{yucmag}
+Yucatán Magazine. (s.f.). \emph{Mérida's new surveillance center now has eyes on over
+6,700 cameras}.
+\url{https://yucatanmagazine.com/meridas-new-surveillance-center-now-has-eyes-on-over-6700-cameras/}
+
+\bibitem{leyvideo}
+H. Congreso del Estado de Yucatán. (2024). \emph{Ley de Videovigilancia del Estado de
+Yucatán} (última reforma: 5 de agosto de 2024).
+
+\bibitem{lfpdppp}
+Cámara de Diputados del H. Congreso de la Unión. (2025). \emph{Ley Federal de Protección
+de Datos Personales en Posesión de los Particulares}. Diario Oficial de la Federación.
+
+\bibitem{patente}
+Venetianer, P. L., et al. (2011). \emph{Video surveillance system employing video
+primitives} (Patente US 7,868,912 B2). ObjectVideo, Inc.
+\url{https://patents.google.com/patent/US7868912}
+
+\bibitem{python}
+Python Software Foundation. (s.f.). \emph{Documentación de Python}.
+\url{https://docs.python.org/es/3/}
+
+\bibitem{opencv}
+OpenCV. (s.f.). \emph{Open Source Computer Vision Library}. \url{https://opencv.org}
+
+\bibitem{progit}
+Chacon, S., y Straub, B. (2014). \emph{Pro Git} (2.ª ed.). Apress.
+\url{https://git-scm.com/book/es/v2}
+
+\bibitem{ompi}
+Organización Mundial de la Propiedad Intelectual. (s.f.). \emph{¿Qué es la propiedad
+intelectual?} \url{https://www.wipo.int/about-ip/es/}
+
+\bibitem{impi}
+Instituto Mexicano de la Propiedad Industrial. (s.f.). \emph{Sitio oficial}.
+\url{https://www.gob.mx/impi}
+
+\bibitem{mit}
+Open Source Initiative. (s.f.). \emph{The MIT License}. \url{https://opensource.org/license/mit}
+
+\end{thebibliography}
+
+\end{document}
