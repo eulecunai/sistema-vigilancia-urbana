@@ -1,0 +1,290 @@
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=15mm,
+               blockverticalspace=15mm, colspace=15mm]{tikzposter}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds}
+
+\definecolor{azulunam}{RGB}{0,45,114}
+\definecolor{oro}{RGB}{191,144,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{fondo}{RGB}{244,246,250}
+\definecolor{fondocodigo}{RGB}{246,247,249}
+
+% ---------- Estilo del póster ----------
+\definecolorstyle{estiloUNAM}{
+  \colorlet{colorOne}{azulunam}
+  \colorlet{colorTwo}{oro}
+  \colorlet{colorThree}{white}
+}{
+  \colorlet{backgroundcolor}{fondo}
+  \colorlet{framecolor}{azulunam}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{azulunam}
+  \colorlet{blocktitlebgcolor}{azulunam}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{black}
+  \colorlet{innerblocktitlebgcolor}{oro}
+  \colorlet{innerblocktitlefgcolor}{white}
+  \colorlet{innerblockbodybgcolor}{oro!10}
+  \colorlet{innerblockbodyfgcolor}{black}
+  \colorlet{notefgcolor}{black}
+  \colorlet{notebgcolor}{oro!20}
+  \colorlet{notefrcolor}{oro}
+}
+\usecolorstyle{estiloUNAM}
+\usebackgroundstyle{Default}
+\usetitlestyle{Filled}
+\useblockstyle{Default}
+\useinnerblockstyle{Default}
+\usenotestyle{Default}
+
+\lstset{language=Python, basicstyle=\ttfamily\small, backgroundcolor=\color{fondocodigo},
+  keywordstyle=\color{azulunam}\bfseries, commentstyle=\color{gris}\itshape,
+  frame=single, rulecolor=\color{gris!40}, breaklines=true, showstringspaces=false,
+  columns=fullflexible}
+
+\setlist{leftmargin=1.3em, itemsep=0.25em, topsep=0.3em}
+
+\tikzset{
+  bloque/.style={rectangle, rounded corners=6pt, draw=azulunam, line width=2pt, fill=azulunam!8,
+                 minimum width=7cm, minimum height=2.1cm, align=center, font=\normalsize},
+  decision/.style={diamond, aspect=2, draw=azulunam, line width=2pt, fill=oro!15,
+                   align=center, font=\normalsize, inner sep=2pt},
+  flecha/.style={-{Stealth[length=6mm]}, line width=2.5pt, color=azulunam}
+}
+
+\settitle{%
+  \centering
+  \color{white}\vbox{%
+    {\Large Universidad Nacional Autónoma de México \textbullet{} ENES Unidad Mérida\par}
+    \vspace{0.6em}
+    {\fontsize{90}{100}\selectfont\bfseries Sistema de Vigilancia en Zona Urbana\par}
+    \vspace{0.5em}
+    {\LARGE\color{oro!60!white} Software de detección de movimiento -- Caso de estudio: Mérida, Yucatán\par}
+    \vspace{0.6em}
+    {\large Emiliano Unai Lopez Esquivel \textbullet{} Lesly Natalia Olvera Labarrios
+            \textbullet{} Valeria Hernandez Torres\par}
+    \vspace{0.3em}
+    {\normalsize Introducción a la Ingeniería en Computación \textbullet{}
+      Prof. César Alberto Liera Grijalva \textbullet{} Diciembre de 2026\par}
+  }}
+
+\tikzposterlatexaffectionproofoff
+\begin{document}
+\maketitle[width=\paperwidth, linewidth=0pt, innersep=1.4cm, titletotopverticalspace=0mm,
+           titletoblockverticalspace=15mm]
+
+\begin{columns}
+
+% ======================= COLUMNA IZQUIERDA =======================
+\column{0.5}
+
+\block{Resumen}{
+En Mérida ya existen miles de cámaras de vigilancia, pero sus grabaciones casi siempre se
+revisan hasta después de un incidente. Proponemos un \textbf{software} que analiza
+automáticamente el video de cámaras existentes, \textbf{detecta movimiento}, guarda una
+fotografía con fecha y hora, registra el evento y \textbf{genera una alerta}.
+Está hecho en \textbf{Python} con la biblioteca \textbf{OpenCV} y se gestionó con
+\textbf{Git y GitHub} usando ramas.
+}
+
+\block{Contexto: la seguridad en Mérida}{
+Mérida está muy por debajo del promedio nacional en percepción de inseguridad, pero la
+tendencia va al alza (INEGI, ENSU).
+
+\vspace{0.6em}
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Periodo} & \textbf{Mérida} & \textbf{Nacional} \\
+\midrule
+Junio 2024 & 22.0\,\% & -- \\
+Junio 2025 & 41.9\,\% & 63.2\,\% \\
+Marzo 2026 & 33.7\,\% & 61.5\,\% \\
+Junio 2026 & 38.2\,\% & 59.8\,\% \\
+Septiembre 2026 & 34.0\,\% & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\raggedright
+\begin{itemize}
+  \item La \textbf{calle} es donde más inseguros se sienten (37.5\,\%).
+  \item Las cámaras del gobierno pasaron de \textbf{2\,248 a 6\,775}.
+\end{itemize}
+
+\innerblock{Problema}{
+No faltan cámaras: falta un \textbf{programa que analice el video automáticamente} y
+avise a tiempo cuando ocurre algo.
+}
+}
+
+\block{Objetivos}{
+\textbf{General:} desarrollar un software de vigilancia para zonas urbanas de Mérida que
+analice video de forma automática, detecte movimiento, registre evidencia y genere alertas.
+
+\vspace{0.5em}
+\textbf{Específicos:}
+\begin{enumerate}
+  \item Analizar la seguridad y videovigilancia en Mérida.
+  \item Definir los requisitos del software.
+  \item Diseñar la arquitectura y el diagrama de flujo.
+  \item Programar un prototipo en Python con OpenCV.
+  \item Considerar la privacidad de las imágenes.
+  \item Analizar una propiedad intelectual existente.
+  \item Gestionar el proyecto con Git y GitHub usando ramas.
+\end{enumerate}
+}
+
+\block{Requisitos del software}{
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{RF1} & Leer video de una cámara o de un archivo. \\
+\textbf{RF2} & Detectar movimiento comparando con una imagen de fondo. \\
+\textbf{RF3} & Ignorar cambios pequeños (ruido, hojas, luz). \\
+\textbf{RF4} & Guardar una foto del evento con fecha y hora. \\
+\textbf{RF5} & Registrar cada evento en un archivo CSV. \\
+\textbf{RF6} & Mostrar una alerta al detectar movimiento. \\
+\bottomrule
+\end{tabularx}
+}
+
+\block{Privacidad}{
+Las imágenes de personas son datos personales (LFPDPPP) y la videovigilancia en Yucatán
+está regulada por su Ley de Videovigilancia. Por eso:
+\begin{itemize}
+  \item Solo se guardan \textbf{fotos de los eventos}, no todo el video.
+  \item Las fotos se pueden \textbf{borrar a los 30 días}.
+  \item Solo personas \textbf{autorizadas} consultan el registro.
+\end{itemize}
+}
+
+\block{Conclusiones}{
+Nuestro software aprovecha las cámaras que ya existen: analiza el video automáticamente,
+detecta movimiento, guarda evidencia y genera alertas, todo con herramientas libres.
+\textbf{Trabajo futuro:} alertas por Telegram o correo y distinguir personas de vehículos.
+}
+
+
+% ======================= COLUMNA DERECHA =======================
+\column{0.5}
+
+\block{Arquitectura del software}{
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 1.4cm]
+  \node[bloque] (vid) {Video\\ \small(cámara o archivo)};
+  \node[bloque, below=of vid] (cap) {Módulo de\\ captura};
+  \node[bloque, below=of cap, fill=oro!20] (det) {Módulo de\\ detección};
+  \node[bloque, below left=0.9cm and -1.5cm of det] (reg) {Módulo de\\ registro};
+  \node[bloque, below right=0.9cm and -1.5cm of det] (ale) {Módulo de\\ alertas};
+  \node[bloque, below=of reg] (csv) {Fotos + CSV};
+  \node[bloque, below=of ale] (usr) {Usuario};
+  \draw[flecha] (vid) -- (cap);
+  \draw[flecha] (cap) -- (det);
+  \draw[flecha] (det) -- (reg);
+  \draw[flecha] (det) -- (ale);
+  \draw[flecha] (reg) -- (csv);
+  \draw[flecha] (ale) -- (usr);
+  \node[draw=gris, dashed, line width=1.5pt, rounded corners, fit=(cap)(det)(reg)(ale),
+        inner sep=14pt, label={[font=\small\color{gris}]right:Python}] {};
+\end{tikzpicture}
+}
+
+\block{Funcionamiento}{
+\centering
+\begin{tikzpicture}[node distance=0.7cm]
+  \node[bloque] (a) {Leer imagen del video};
+  \node[bloque, below=of a] (b) {Comparar con imagen de fondo};
+  \node[decision, below=of b] (c) {¿Cambio\\ grande?};
+  \node[bloque, below=0.9cm of c] (d) {Guardar foto con fecha y hora};
+  \node[bloque, below=of d] (e) {Registrar evento y mostrar alerta};
+  \node[bloque, right=2.5cm of c, minimum width=5cm] (f) {Actualizar\\ fondo};
+  \draw[flecha] (a) -- (b);
+  \draw[flecha] (b) -- (c);
+  \draw[flecha] (c) -- node[right, font=\normalsize]{Sí} (d);
+  \draw[flecha] (d) -- (e);
+  \draw[flecha] (c) -- node[above, font=\normalsize]{No} (f);
+  \draw[flecha] (f) |- (a);
+  \draw[flecha] (e.west) -- ++(-2.2,0) |- (a.west);
+\end{tikzpicture}
+}
+
+\block{Prototipo en Python}{
+\colorbox{fondocodigo}{\parbox{\dimexpr\linewidth-2\fboxsep}{\ttfamily\small\raggedright
+{\color{gris}\itshape \# Comparar la imagen actual con el fondo}\\
+cv2.accumulateWeighted(actual, fondo, 0.05)\\
+diferencia = cv2.absdiff(actual, cv2.convertScaleAbs(fondo))\\
+\_, mascara = cv2.threshold(diferencia, 25, 255, cv2.THRESH\_BINARY)\\
+{\color{gris}\itshape \# Solo las zonas grandes cuentan como movimiento}\\
+{\color{azulunam}\bfseries if} cv2.contourArea(contorno) >= AREA\_MINIMA:\\
+\hspace*{2em}registrar\_evento(cuadro) {\color{gris}\itshape \# foto + CSV + alerta}
+}}
+
+\vspace{0.3em}
+\textbf{Resultado:} cada evento queda registrado así:
+
+\vspace{0.3em}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{fecha} & \textbf{hora} & \textbf{ubicación} & \textbf{foto} \\
+\midrule
+2026-12-06 & 22:59:21 & Calle de ejemplo & \texttt{evento\_...jpg} \\
+\bottomrule
+\end{tabular}
+}
+
+\block{Propiedad intelectual}{
+\innerblock{Patente US 7,868,912 B2}{
+\textit{Video surveillance system employing video primitives} \textbullet{} ObjectVideo, Inc.\\
+Concedida en 2011 \textbullet{} \textbf{Vencida desde el 24 de marzo de 2025}
+}
+
+\vspace{0.6em}
+\raggedright
+\begin{itemize}
+  \item \textbf{Qué protege:} un sistema que analiza video en tiempo real, detecta
+        eventos con reglas y activa alarmas.
+  \item \textbf{Relación:} misma idea central (detectar y alertar), pero nuestro sistema
+        es más sencillo.
+  \item \textbf{Nuestro proyecto:} protegido por derechos de autor (INDAUTOR) y publicado
+        con \textbf{licencia MIT}.
+\end{itemize}
+}
+
+\block{Ramas en GitHub}{
+\centering
+\begin{tikzpicture}[x=2.6cm, y=1.6cm,
+    c/.style={circle, draw, line width=2.5pt, fill=white, minimum size=18pt, inner sep=0pt}]
+  \draw[line width=5pt, azulunam] (0,4) -- (9,4);
+  \draw[line width=5pt, oro!90!black] (1,4) -- (1,3) -- (8,3) -- (8,4);
+  \draw[line width=5pt, green!50!black] (1.8,3) -- (1.8,2) -- (3.6,2) -- (3.6,3);
+  \draw[line width=5pt, red!70!black] (4.1,3) -- (4.1,1) -- (5.3,1) -- (5.3,3);
+  \draw[line width=5pt, violet] (5.8,3) -- (5.8,0) -- (7,0) -- (7,3);
+  \foreach \x in {0,8} \node[c, draw=azulunam] at (\x,4) {};
+  \foreach \x in {1,3.6,5.3,7,7.5} \node[c, draw=oro!90!black] at (\x,3) {};
+  \foreach \x in {2.4,3} \node[c, draw=green!50!black] at (\x,2) {};
+  \node[c, draw=red!70!black] at (4.7,1) {};
+  \node[c, draw=violet] at (6.4,0) {};
+  \foreach \y/\n in {4/main,3/desarrollo,2/documento-latex,1/prototipo,0/poster}
+    \node[left, font=\small\ttfamily] at (-0.15,\y) {\n};
+  \node[above=4pt, font=\small\bfseries] at (8,4) {v1.0};
+\end{tikzpicture}
+
+\vspace{0.5em}
+\raggedright\small
+Comandos: \texttt{git init}, \texttt{git switch -c}, \texttt{git add}, \texttt{git commit},
+\texttt{git merge}, \texttt{git tag}, \texttt{git push}.\\
+\textbf{Repositorio:} \texttt{github.com/eulecunai/sistema-vigilancia-urbana}
+}
+
+\end{columns}
+
+\end{document}
